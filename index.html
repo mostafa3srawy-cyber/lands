@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05132A">
+<title>أراضي وعروض — بحث في المحفظة</title>
+<meta name="description" content="بحث سريع في عروض الأراضي: المنطقة، المساحة، سعر المتر، السلفة ونسبة المشاركة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#05132A; --navy-2:#0B2244; --gold:#E4B752; --gold-soft:#F6E7C2;
+    --bg:#F5F6F8; --card:#fff; --ink:#0F1B2D; --muted:#6B7688; --line:#E3E7EE;
+    --ok:#0F7B4F; --radius:16px; --shadow:0 1px 2px rgba(5,19,42,.05),0 8px 24px rgba(5,19,42,.06);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Cairo",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.65;
+    -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* ---------- hero ---------- */
+  .hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;padding:22px 0 18px}
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .hero-top>div:first-child{flex:1;min-width:0}
+  .eyebrow{margin:0 0 4px;font-size:11px;letter-spacing:.18em;color:var(--gold);font-weight:700}
+  .hero h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.2px}
+  .hero p.sub{margin:6px 0 0;font-size:13px;color:#A9B6C9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .total{
+    flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:64px;padding:6px 10px;border:1px solid rgba(228,183,82,.45);border-radius:14px;
+    background:rgba(228,183,82,.08);
+  }
+  .total b{white-space:nowrap;font-size:20px;color:var(--gold);line-height:1.2;font-weight:800}
+  .total span{font-size:10px;color:#C9B077;letter-spacing:.05em}
+
+  /* ---------- search bar (sticky) ---------- */
+  .searchbar{position:sticky;top:0;z-index:30;background:rgba(245,246,248,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 0}
+  .searchbar .row{display:flex;gap:8px;align-items:center}
+  .field{
+    position:relative;flex:1;display:flex;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:12px;box-shadow:var(--shadow);height:46px;padding:0 12px;gap:8px;
+  }
+  .field:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(228,183,82,.18)}
+  .field svg{flex:none;color:var(--muted)}
+  .field input{
+    border:0;outline:0;flex:1;font:inherit;font-size:15px;background:transparent;color:var(--ink);
+    height:100%;min-width:0;
+  }
+  .field input::-webkit-search-cancel-button{display:none}
+  .clear[hidden]{display:none}
+  .clear{border:0;background:#EEF1F5;color:var(--muted);width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1;display:grid;place-items:center}
+  .btn-filter{
+    position:relative;flex:none;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--navy);
+    background:var(--navy);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;
+  }
+  .btn-filter[data-on="1"]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+  .badge{
+    position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--gold);
+    color:var(--navy);font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--bg);
+  }
+  .btn-filter[data-on="1"] .badge{background:var(--navy);color:#fff}
+
+  /* ---------- kind chips ---------- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;
+    padding:7px 15px;font-size:13.5px;font-weight:600;white-space:nowrap;
+  }
+  .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip .n{color:var(--muted);font-weight:600;font-size:12px;margin-inline-start:4px}
+  .chip[aria-pressed="true"] .n{color:#B9C4D6}
+
+  /* ---------- results ---------- */
+  main{padding:14px 0 40px}
+  .resultbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .resultbar .count{font-size:13.5px;color:var(--muted)}
+  .resultbar .count b{color:var(--ink)}
+  .sortwrap{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+  select{
+    font:inherit;font-size:13.5px;color:var(--ink);background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:7px 10px;max-width:100%;text-align:right;direction:rtl;
+  }
+  .sortwrap select{min-width:132px}
+  .note{
+    font-size:12.5px;color:var(--muted);background:#fff;border:1px dashed var(--line);
+    border-radius:12px;padding:9px 12px;margin:0 0 12px;
+  }
+  .grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:720px){.grid{grid-template-columns:repeat(2,1fr);gap:14px}}
+  @media(min-width:1020px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+  .card{
+    position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:9px;
+    transition:transform .14s ease,border-color .14s ease;
+  }
+  .card:active{transform:scale(.995)}
+  @media(hover:hover){.card:hover{border-color:#CBD5E3}}
+  .card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .code{
+    font-weight:800;font-size:13px;color:var(--navy);background:var(--gold-soft);
+    border:1px solid rgba(228,183,82,.55);border-radius:8px;padding:2px 9px;letter-spacing:.02em;
+  }
+  .tag{font-size:11.5px;font-weight:700;color:var(--muted);background:#F1F4F8;border-radius:999px;padding:2px 9px}
+  .tag.sale{color:#0F5132;background:#E4F3EA}
+  .tag.partner{color:#5A3E00;background:#FBF0D6}
+  .tag.contract{color:#334155;background:#E9EDF3}
+  .card h2{margin:0;font-size:15.5px;font-weight:700;line-height:1.55;letter-spacing:-.1px}
+  .card h2 a{display:block}
+  .card h2 a::after{content:"";position:absolute;inset:0;border-radius:var(--radius)}
+  .loc{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin:0}
+  .loc svg{flex:none}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 0}
+  .fact{background:#F7F9FB;border:1px solid #EDF1F6;border-radius:10px;padding:7px 9px;min-width:0}
+  .fact dt{font-size:10.5px;color:var(--muted);margin:0 0 1px;font-weight:600}
+  .fact dd{margin:0;font-size:13px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+  .fact.wide{grid-column:1/-1}
+  .fact dd.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+  .maplink{
+    position:relative;z-index:2;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;
+    color:var(--navy);background:#F1F4F8;border-radius:999px;padding:5px 11px;
+  }
+  .more{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--gold);filter:saturate(1.15)}
+  .more b{color:#8A6512}
+
+  .empty{text-align:center;padding:56px 16px;color:var(--muted)}
+  .empty h3{margin:12px 0 4px;color:var(--ink);font-size:17px}
+  .empty p{margin:0 0 16px;font-size:14px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;
+    padding:11px 18px;font-size:14px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);
+  }
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+
+  /* ---------- filter sheet ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(5,19,42,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .scrim[data-open="1"]{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;z-index:50;inset-inline:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;
+    max-height:88vh;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .24s ease;
+    box-shadow:0 -10px 40px rgba(5,19,42,.18);
+  }
+  @media(min-width:720px){
+    .sheet{inset-inline:auto;left:50%;right:auto;transform:translate(-50%,102%);width:520px;border-radius:20px;bottom:24px}
+    .sheet[data-open="1"]{transform:translate(-50%,0)}
+  }
+  .sheet[data-open="1"]{transform:translateY(0)}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+  .sheet-head h2{margin:0;font-size:17px;font-weight:800}
+  .sheet-body{padding:14px 18px 6px;overflow:auto}
+  .fgroup{margin-bottom:16px}
+  .fgroup label,.fgroup .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:7px}
+  .pair{display:flex;align-items:center;gap:8px}
+  .pair input{
+    flex:1;min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;background:#FBFCFE;
+    font:inherit;font-size:14px;padding:0 11px;color:var(--ink);
+  }
+  .pair input:focus{outline:0;border-color:var(--gold);background:#fff}
+  .pair .dash{color:var(--muted);font-size:13px}
+  .fgroup select{width:100%;height:42px;background:#FBFCFE}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    flex:1 1 auto;min-width:88px;border:1px solid var(--line);background:#FBFCFE;border-radius:10px;
+    padding:9px 6px;font-size:12.5px;font-weight:600;color:var(--ink);
+  }
+  .seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .hint{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+  .sheet-foot{display:flex;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+  .sheet-foot .btn{flex:1}
+
+  /* ---------- detail ---------- */
+  body[data-view="detail"] .hero,
+  body[data-view="detail"] .searchbar,
+  body[data-view="detail"] .chipsrow{display:none}
+  #detail{padding:0 0 40px}
+  .dbar{background:var(--navy);color:#fff;padding:12px 0}
+  .dbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .back{display:inline-flex;align-items:center;gap:7px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700}
+  .dbar .idx{font-size:12.5px;color:#A9B6C9}
+  .dhead{padding:20px 0 6px}
+  .dhead .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .dhead .code{font-size:14px;padding:3px 11px}
+  .dhead h1{margin:0;font-size:21px;line-height:1.55;font-weight:800;letter-spacing:-.2px}
+  @media(min-width:720px){.dhead h1{font-size:25px}}
+  .dloc{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14px;margin:10px 0 0}
+  .dgrid{display:grid;gap:10px;margin-top:18px}
+  @media(min-width:720px){.dgrid{grid-template-columns:1fr 1fr}}
+  .drow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+  .drow.full{grid-column:1/-1}
+  .drow dt{font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 3px;letter-spacing:.02em}
+  .drow dd{margin:0;font-size:14.5px;line-height:1.75;font-weight:600;overflow-wrap:anywhere}
+  .drow.primary{background:linear-gradient(180deg,#fff,#FFFDF7);border-color:rgba(228,183,82,.5)}
+  .drow.lead dd{font-size:18px;font-weight:700;line-height:1.6}
+  @media(min-width:720px){.drow.lead dd{font-size:20px}}
+  .dactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+  .pager a,.pager span{font-size:13.5px;font-weight:700}
+  .pager a{color:var(--navy);display:inline-flex;align-items:center;gap:6px}
+  .pager a[aria-disabled="true"]{color:#C3CBD6;pointer-events:none}
+  .pager .pos{color:var(--muted);font-weight:600}
+
+  footer{padding:22px 0 34px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line);margin-top:8px}
+  footer .dotsep{margin:0 6px}
+  mark{background:rgba(228,183,82,.4);color:inherit;border-radius:3px;padding:0 1px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow">AB CAPITAL · محفظة العروض</p>
+        <h1>أراضي وعروض</h1>
+        <p class="sub" id="heroSub">بحث في عروض الأراضي</p>
+      </div>
+      <div class="total"><b id="totalNum">0</b><span>عرض</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="searchbar">
+  <div class="wrap">
+    <div class="row">
+      <div class="field">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="q" type="search" inputmode="search" placeholder="اكتب منطقة أو كود أو كلمة" aria-label="بحث" autocomplete="off">
+        <button class="clear" id="clearQ" aria-label="مسح البحث" hidden>&times;</button>
+      </div>
+      <button class="btn-filter" id="filterBtn" aria-haspopup="dialog">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        فلاتر
+        <span class="badge" id="fBadge" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap chipsrow">
+  <div class="chips" id="chips" role="group" aria-label="نوع العرض"></div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="resultbar">
+      <div class="count" id="count"></div>
+      <div class="sortwrap">
+        <label for="sort">ترتيب</label>
+        <select id="sort">
+          <option value="code">الكود</option>
+          <option value="size">الأكبر مساحة</option>
+          <option value="ppm2">الأقل سعر للمتر</option>
+          <option value="adv">الأقل سلفة</option>
+        </select>
+      </div>
+    </div>
+    <p class="note" id="note" hidden></p>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <h3>مفيش نتايج مطابقة</h3>
+      <p>جرّب كلمة أعم أو امسح الفلاتر.</p>
+      <button class="btn" id="resetEmpty">مسح البحث والفلاتر</button>
+    </div>
+  </div>
+</main>
+
+<section id="detail" hidden></section>
+
+<footer class="wrap" id="foot"></footer>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <h2 id="sheetTitle">فلاتر</h2>
+    <button class="clear" id="sheetClose" aria-label="إغلاق" style="width:32px;height:32px;font-size:20px">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <div class="fgroup">
+      <label for="fCity">المدينة</label>
+      <select id="fCity"></select>
+    </div>
+    <div class="fgroup">
+      <span class="lbl">المساحة (م²)</span>
+      <div class="pair">
+        <input id="fSizeMin" type="number" inputmode="numeric" placeholder="من" min="0">
+        <span class="dash">—</span>
+        <input id="fSizeMax" type="number" inputmode="numeric" placeholder="إلى" min="0">
+      </div>
+      <p class="hint">الفدان محسوب ٤٢٠٠ م². العروض اللي مساحتها مش مكتوبة بتتنحى وقت الفلتر.</p>
+    </div>
+    <div class="fgroup">
+      <span class="lbl">سعر المتر (ج.م)</span>
+      <div class="pair">
+        <input id="fPpmMin" type="number" inputmode="numeric" placeholder="من" min="0">
+        <span class="dash">—</span>
+        <input id="fPpmMax" type="number" inputmode="numeric" placeholder="إلى" min="0">
+      </div>
+      <p class="hint" id="ppmHint"></p>
+    </div>
+    <div class="fgroup">
+      <span class="lbl">السلفة / الفرق</span>
+      <div class="seg" id="fAdv">
+        <button data-v="" aria-pressed="true">الكل</button>
+        <button data-v="بدون سلفة" aria-pressed="false">بدون سلفة</button>
+        <button data-v="مذكورة" aria-pressed="false">بقيمة مذكورة</button>
+        <button data-v="غير محددة" aria-pressed="false">غير محددة</button>
+        <button data-v="غير مذكورة" aria-pressed="false">مش مذكورة</button>
+      </div>
+    </div>
+    <div class="fgroup">
+      <span class="lbl">نسبة المطور</span>
+      <div class="seg" id="fRatio">
+        <button data-v="" aria-pressed="true">الكل</button>
+        <button data-v="high" aria-pressed="false">٥٠٪ أو أكثر</button>
+        <button data-v="low" aria-pressed="false">أقل من ٥٠٪</button>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn" id="fClear">مسح</button>
+    <button class="btn gold" id="fApply">عرض النتائج</button>
+  </div>
+</section>
+
+<script>
+const D = {"sheet":"ملف العروض — نسخة ١٧ ديسمبر (مع نسب المشاركة)","sheetUrl":"https://docs.google.com/spreadsheets/d/11jeeGblJpeFnCjNvdiH9a-L56rumrV_HhTlHzLWdD9Y/edit","built":"١٩ ديسمبر ٢٠٢٦","headers":["رقم","العنوان","السعر","المدينة","المنطقة","المساحة","نسبة المشاركة","فرق/سلفة","الرابط"],"offers":[{"code":"1","title":"٥٠ فدان للبيع/مشاركة — جوار ماونتن فيو سيتي وقريب من درة إدريس إيست. تخصيص ٢٣٥٠٠ ج.م/م² + أوفر ٢٠٠٠ ج.م/م² = إجمالي ٢٥٥٠٠ ج.م/م² قابل للتفاوض، ومسدد ٥٪.","price":"٢٥٥٠٠ ج.م/م² قابل للتفاوض (≈ ٥٫٣٥٥ مليار ج.م على ٢١٠٠٠٠ م²)","city":"القاهرة الجديدة","area":"التجمع الخامس — جوار ماونتن فيو سيتي / درة إدريس إيست","size":"٥٠ فدان (≈ ٢١٠٠٠٠ م²)","ratio":"","advance":"","link":"https://goo.gl/maps/5AD1FeCoeyHEojt2A","size_m2":210000.0,"ppm2":25500.0,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":["بيع","مشاركة"],"q":"1 50 فدان للبيع مشاركه جوار ماونتن فيو سيتي وقريب من دره ادريس ايست تخصيص 23500 ج م م² اوفر 2000 ج م م² اجمالي 25500 ج م م² قابل للتفاوض، ومسدد 5٪ 25500 ج م م² قابل للتفاوض 5٫355 مليار ج م علي 210000 م² القاهره الجديده التجمع الخامس جوار ماونتن فيو سيتي دره ادريس ايست 50 فدان 210000 م²"},{"code":"2","title":"أرض ٦,٢٠٠م² تجاري إداري ترفيهي — أول مطلع محور ٢٦ يوليو، الامتداد الشرقي، بجوار قرية هاني","price":"381,300,000 — هيئة ٤٦.٥ ألف للمتر + أوفر ١٥ ألف للمتر (مدفوع ٢٠٠ ألف دولار)","city":"٦ أكتوبر","area":"الامتداد الشرقي — محور ٢٦ يوليو","size":"6,200 م²","ratio":"","advance":"","link":"https://maps.app.goo.gl/jNZWzGek1hkkZGgq8","size_m2":6200.0,"ppm2":46500.0,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"2 ارض 6 200م² تجاري اداري ترفيهي اول مطلع محور 26 يوليو، الامتداد الشرقي، بجوار قريه هاني 381 300 000 هيئه 46 5 الف للمتر اوفر 15 الف للمتر مدفوع 200 الف دولار 6 اكتوبر الامتداد الشرقي محور 26 يوليو 6 200 م²"},{"code":"3","title":"مبنى تجاري إداري طبي — اللوتس الجنوبية أمام الجولدن سكوير، بدروم + أرضي منخفض + أرضي + أول + ثاني","price":"مشاركة ٤٥٪ مقاول عام / ٥٥٪ مالك — بدون سلفة وبدون أوفر — عمولة ١٠ مليون","city":"التجمع الخامس","area":"اللوتس الجنوبية","size":"15,700 م²","ratio":"مشاركة ٤٥٪ مقاول عام / ٥٥٪ مالك","advance":"بدون سلفة وبدون أوفر","link":"","size_m2":15700.0,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":45.0,"kinds":["مشاركة"],"q":"3 مبني تجاري اداري طبي اللوتس الجنوبيه امام الجولدن سكوير، بدروم ارضي منخفض ارضي اول ثاني مشاركه 45٪ مقاول عام 55٪ مالك بدون سلفه وبدون اوفر عموله 10 مليون التجمع الخامس اللوتس الجنوبيه 15 700 م² مشاركه 45٪ مقاول عام 55٪ مالك بدون سلفه وبدون اوفر"},{"code":"4","title":"أرض ١٩,٨٠٠م² تجاري إداري سكني — طريق الواحات مباشرة، عند مدخل O West، جوار سنترادا","price":"435,600,000 — هيئة ١٥,٠٠٠ للمتر + أوفر ٧,٠٠٠ للمتر","city":"٦ أكتوبر","area":"طريق الواحات","size":"19,800 م²","ratio":"","advance":"","link":"https://maps.app.goo.gl/nHLBQhnJ3eeJjorB8","size_m2":19800.0,"ppm2":15000.0,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"4 ارض 19 800م² تجاري اداري سكني طريق الواحات مباشره، عند مدخل o west، جوار سنترادا 435 600 000 هيئه 15 000 للمتر اوفر 7 000 للمتر 6 اكتوبر طريق الواحات 19 800 م²"},{"code":"5","title":"أرض ٥,٣٠٠م² تجاري إداري — شارع البستان، ناصية على ٣ شوارع، بدروم + أرضي + ٣ أدوار، رخصة صادرة","price":"344,500,000 — ٦٥,٠٠٠ للمتر نهائي (الأرض خالصة)","city":"الشيخ زايد","area":"شارع البستان","size":"5,300 م²","ratio":"","advance":"","link":"https://maps.app.goo.gl/W72HnQ8tg9wtmxEf7","size_m2":5300.0,"ppm2":65000.0,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"5 ارض 5 300م² تجاري اداري شارع البستان، ناصيه علي 3 شوارع، بدروم ارضي 3 ادوار، رخصه صادره 344 500 000 65 000 للمتر نهائي الارض خالصه الشيخ زايد شارع البستان 5 300 م²"},{"code":"6","title":"أرض ١,٠٠٠م² — الثورة الخضراء، شارع ٩، أرضي + ٣ أدوار","price":"15,000,000 على سنة — ١٥,٠٠٠ للمتر","city":"الشيخ زايد","area":"الثورة الخضراء — شارع ٩","size":"1,000 م²","ratio":"","advance":"","link":"","size_m2":1000.0,"ppm2":15000.0,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"6 ارض 1 000م² الثوره الخضراء، شارع 9، ارضي 3 ادوار 15 000 000 علي سنه 15 000 للمتر الشيخ زايد الثوره الخضراء شارع 9 1 000 م²"},{"code":"7","title":"أرض تجاري ١,٤٦٠م² — على خط الغاز مباشرة، ناصيتين، رخصة تجاري تجاري","price":"49,120,200 — هيئة ٢٣,٣٧٠ للمتر + أوفر ١٥ مليون (مدفوع ٥٪ + استكمال ١١.٥٪)","city":"غير مذكورة","area":"خط الغاز","size":"1,460 م²","ratio":"","advance":"","link":"","size_m2":1460.0,"ppm2":23370.0,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"7 ارض تجاري 1 460م² علي خط الغاز مباشره، ناصيتين، رخصه تجاري تجاري 49 120 200 هيئه 23 370 للمتر اوفر 15 مليون مدفوع 5٪ استكمال 11 5٪ غير مذكوره خط الغاز 1 460 م²"},{"code":"8","title":"أرض ٤٧٠م² — شمال النادي، زون A","price":"أوفر ١٥,٠٠٠,٠٠٠ نهائي (مدفوع ٥٧,٥٠٠ دولار، متبقي ٣ دفعات على ٥ سنين)","city":"٦ أكتوبر","area":"شمال النادي","size":"470 م²","ratio":"","advance":"","link":"","size_m2":470.0,"ppm2":null,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"8 ارض 470م² شمال النادي، زون a اوفر 15 000 000 نهائي مدفوع 57 500 دولار، متبقي 3 دفعات علي 5 سنين 6 اكتوبر شمال النادي 470 م²"},{"code":"9","title":"مشاركة ٢٠ عمارة على محور ٢٦ يوليو — ٥٠٠م² للعمارة، بدروم + أرضي + ٧ أدوار، ≈٣٠ شقة للعمارة","price":"فرق ٢ مليون للعمارة (إجمالي ٤٠ مليون) — سعر المتر ٩٠,٠٠٠","city":"محور ٢٦ يوليو","area":"محور ٢٦ يوليو","size":"10,000 م² (٢٠ × ٥٠٠)","ratio":"","advance":"","link":"","size_m2":10000.0,"ppm2":90000.0,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":["مشاركة"],"q":"9 مشاركه 20 عماره علي محور 26 يوليو 500م² للعماره، بدروم ارضي 7 ادوار، 30 شقه للعماره فرق 2 مليون للعماره اجمالي 40 مليون سعر المتر 90 000 محور 26 يوليو محور 26 يوليو 10 000 م² 20 500"},{"code":"10","title":"مقاولة من الباطن (كود A2605) — ٨ عمارات مطلوب مقاول ياخدها من الباطن في أكتوبر الجديدة. الشغل بالعمارة مش بالمتر، بناء مباشر عمارات سكنية اجتماعية. المقايسة والمواصفات الفنية موجودة للدراسة بدقة (مرفق: مقايسة ٤ عمارة موقع ٧٩٣)","price":"غير مذكور — التسعير بالمقايسة (مقايسة ٤ عمارة موقع ٧٩٣)","city":"أكتوبر الجديدة","area":"أكتوبر الجديدة — والشغل بأكتوبر والعبور والأقصر","size":"٨ عمارات (بالعمارة، ليس بالمتر)","ratio":"لا يوجد (مقاولة بالعمارة)","advance":"لا يوجد","link":"","size_m2":null,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":null,"kinds":["مقاولة"],"q":"10 مقاوله من الباطن كود a2605 8 عمارات مطلوب مقاول ياخدها من الباطن في اكتوبر الجديده الشغل بالعماره مش بالمتر، بناء مباشر عمارات سكنيه اجتماعيه المقايسه والمواصفات الفنيه موجوده للدراسه بدقه مرفق مقايسه 4 عماره موقع 793 غير مذكور التسعير بالمقايسه مقايسه 4 عماره موقع 793 اكتوبر الجديده اكتوبر الجديده والشغل باكتوبر والعبور والاقصر 8 عمارات بالعماره، ليس بالمتر لا يوجد مقاوله بالعماره لا يوجد"},{"code":"11","title":"أرض على النيل — مشاركة. طالع ليها بيان صلاحية ورخصة في ٢٠١٧، وحاليًا في إجراءات الرخصة وعملنا الرفع المساحي. المطور عليه مصاريف الرخصة","price":"مشاركة ٥٠٪ للمطور / ٥٠٪ للمالك — مصاريف الرخصة على المطور","city":"القاهرة","area":"المنيل — على النيل (معايا المباشر)","size":"1,443 م²","ratio":"٥٠٪ مالك / ٥٠٪ مطور","advance":"المطور يتحمل مصاريف الرخصة — لا فرق ولا سلفة مذكورة","link":"","size_m2":1443.0,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":50.0,"kinds":["مشاركة"],"q":"11 ارض علي النيل مشاركه طالع ليها بيان صلاحيه ورخصه في 2017، وحاليا في اجراءات الرخصه وعملنا الرفع المساحي المطور عليه مصاريف الرخصه مشاركه 50٪ للمطور 50٪ للمالك مصاريف الرخصه علي المطور القاهره المنيل علي النيل معايا المباشر 1 443 م² 50٪ مالك 50٪ مطور المطور يتحمل مصاريف الرخصه لا فرق ولا سلفه مذكوره"},{"code":"12","title":"مشروع على كورنيش النيل بالمعادي — بجوار بنك مصر. ٣٦ دورًا + بدرومان على كامل مساحة الأرض، مدة التنفيذ ٤٨ شهرًا من استخراج التراخيص. الاستخدامات: دورين تجاري، دورين طبي، دورين إداري، دورين سكني فندقي، والباقي سياحي وفندقي. نسب البناء: البدرومان ١٠٠٪، الأرضي ٦٠٪، المتكرر ٦٦٪. المسطح فوق الأرض ٤٧,٤٠٠ م² والبدرومات ٤,٠٠٠ م². المطور يتحمل التمويل والتنفيذ والتراخيص والتسويق والمخاطر، وملاك الأرض بدون أي مساهمة مالية","price":"قيمة الأرض السوقية ٣٠٠ مليون (١٥٠,٠٠٠ ج.م/م²) — مشاركة ٤٠٪ لملاك الأرض / ٦٠٪ لشركة التطوير — الاستثمار المتوقع ٢٫٤–٢٫٥ مليار، والقيمة البيعية المتوقعة ٥٫٢–٧٫٠ مليار","city":"القاهرة","area":"كورنيش النيل — المعادي، بجوار بنك مصر","size":"2,000 م²","ratio":"٤٠٪ ملاك الأرض / ٦٠٪ مطور","advance":"لا يوجد","link":"","size_m2":2000.0,"ppm2":150000.0,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":60.0,"kinds":["بيع","مشاركة"],"q":"12 مشروع علي كورنيش النيل بالمعادي بجوار بنك مصر 36 دورا بدرومان علي كامل مساحه الارض، مده التنفيذ 48 شهرا من استخراج التراخيص الاستخدامات دورين تجاري، دورين طبي، دورين اداري، دورين سكني فندقي، والباقي سياحي وفندقي نسب البناء البدرومان 100٪، الارضي 60٪، المتكرر 66٪ المسطح فوق الارض 47 400 م² والبدرومات 4 000 م² المطور يتحمل التمويل والتنفيذ والتراخيص والتسويق والمخاطر، وملاك الارض بدون اي مساهمه ماليه قيمه الارض السوقيه 300 مليون 150 000 ج م م² مشاركه 40٪ لملاك الارض 60٪ لشركه التطوير الاستثمار المتوقع 2٫4 2٫5 مليار، والقيمه البيعيه المتوقعه 5٫2 7٫0 مليار القاهره كورنيش النيل المعادي، بجوار بنك مصر 2 000 م² 40٪ ملاك الارض 60٪ مطور لا يوجد"},{"code":"13","title":"أرض فضاء مشاركة — تاني نمرة من كورنيش المعادي، بجوار أبراج المقاولين العرب عثمان أحمد عثمان. مسجلة شهر عقاري، والبناء على ٦٠٪ من إجمالي الأرض. مطلوب مطور عقاري قوي بسابقة أعمال متميزة للبناء الراقي والفندقي","price":"مشاركة ٦٠٪ للمطور / ٤٠٪ للمالك — وفي حالة البيع ٨٥ ألف للمتر — وللمشاركة مطلوب سلفة مستردة ٧٠ مليون","city":"القاهرة","area":"كورنيش المعادي — تاني نمرة","size":"7,200 م²","ratio":"٤٠٪ مالك / ٦٠٪ مطور","advance":"بيع ٨٥ ألف/م² أو مشاركة بسلفة مستردة ٧٠ مليون","link":"","size_m2":7200.0,"ppm2":85000.0,"adv_state":"مذكورة","adv_m":70.0,"dev_ratio":60.0,"kinds":["بيع","مشاركة"],"q":"13 ارض فضاء مشاركه تاني نمره من كورنيش المعادي، بجوار ابراج المقاولين العرب عثمان احمد عثمان مسجله شهر عقاري، والبناء علي 60٪ من اجمالي الارض مطلوب مطور عقاري قوي بسابقه اعمال متميزه للبناء الراقي والفندقي مشاركه 60٪ للمطور 40٪ للمالك وفي حاله البيع 85 الف للمتر وللمشاركه مطلوب سلفه مسترده 70 مليون القاهره كورنيش المعادي تاني نمره 7 200 م² 40٪ مالك 60٪ مطور بيع 85 الف م² او مشاركه بسلفه مسترده 70 مليون"},{"code":"14","title":"أرض مشاركة — تاني نمرة من كورنيش النيل، خطوات من ممشى أهل مصر وقريبة جدًا من مول أركيديا. الأرض على نواصي: واجهة على الكورنيش + شارع ٢٥ متر + شارع ٢٠ متر. أرضي + ١٢ دور، تخصيص تجاري إداري ترفيهي فندقي. الرخصة خلال ٣ شهور من المالك","price":"شراء ١,٠٠٠ م² بسعر ١٢٠ ألف للمتر (متاح تقسيط على سنتين مع مبلغ عند التعاقد حسب الاتفاق مع المالك) + مشاركة على ١,٢١٠ م² بنسبة ٥٠/٥٠ بدون فرق سعر أو سلف","city":"القاهرة","area":"ساحل روض الفرج — كورنيش النيل","size":"2,210 م²","ratio":"٥٠/٥٠ على ١٢١٠م","advance":"شراء ١٠٠٠م × ١٢٠ ألف/م² تقسيط سنتين، والباقي بدون فرق ولا سلف","link":"https://maps.app.goo.gl/KD52u5vKhjtvGaTh8?g_st=iw","size_m2":2210.0,"ppm2":120000.0,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":50.0,"kinds":["بيع","مشاركة"],"q":"14 ارض مشاركه تاني نمره من كورنيش النيل، خطوات من ممشي اهل مصر وقريبه جدا من مول اركيديا الارض علي نواصي واجهه علي الكورنيش شارع 25 متر شارع 20 متر ارضي 12 دور، تخصيص تجاري اداري ترفيهي فندقي الرخصه خلال 3 شهور من المالك شراء 1 000 م² بسعر 120 الف للمتر متاح تقسيط علي سنتين مع مبلغ عند التعاقد حسب الاتفاق مع المالك مشاركه علي 1 210 م² بنسبه 50 50 بدون فرق سعر او سلف القاهره ساحل روض الفرج كورنيش النيل 2 210 م² 50 50 علي 1210م شراء 1000م 120 الف م² تقسيط سنتين، والباقي بدون فرق ولا سلف"},{"code":"15","title":"فرصة استثمارية للمطورين — مشروع عمراني متكامل، شراكة مباشرة مع جهة سيادية، أمام Katameya Heights مباشرة. مناسبة للشركات ذات الملاءة المالية والخبرة في تنفيذ المشروعات الكبرى","price":"مشاركة ٦٥٪ للمطور / ٣٥٪ للجهة المالكة — بدون فرق سعر وبدون سلفة تعاقد","city":"القاهرة الجديدة","area":"التجمع الثالث — أمام كاتميا هايتس مباشرة","size":"٦٧ فدان","ratio":"٣٥٪ جهة مالكة / ٦٥٪ مطور","advance":"لا يوجد","link":"https://maps.app.goo.gl/EHjxNa712M31gQSbA?g_st=iw","size_m2":281400,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":65.0,"kinds":["مشاركة"],"q":"15 فرصه استثماريه للمطورين مشروع عمراني متكامل، شراكه مباشره مع جهه سياديه، امام katameya heights مباشره مناسبه للشركات ذات الملاءه الماليه والخبره في تنفيذ المشروعات الكبري مشاركه 65٪ للمطور 35٪ للجهه المالكه بدون فرق سعر وبدون سلفه تعاقد القاهره الجديده التجمع الثالث امام كاتميا هايتس مباشره 67 فدان 35٪ جهه مالكه 65٪ مطور لا يوجد"},{"code":"16","title":"أرض واجهة على كورنيش نيل المعادي — بجوار البنك البريطاني الدولي وبرج أبو الفتوح. الحد الغربي: كورنيش النيل بطول ٣٢ متر، والحد الشرقي: جار بطول ٣٢ متر","price":"غير مذكور","city":"القاهرة","area":"كورنيش نيل المعادي","size":"غير مذكورة","ratio":"غير مذكورة","advance":"غير مذكور","link":"","size_m2":null,"ppm2":null,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"16 ارض واجهه علي كورنيش نيل المعادي بجوار البنك البريطاني الدولي وبرج ابو الفتوح الحد الغربي كورنيش النيل بطول 32 متر، والحد الشرقي جار بطول 32 متر غير مذكور القاهره كورنيش نيل المعادي غير مذكوره غير مذكوره غير مذكور"},{"code":"17","title":"محل للبيع أو المشاركة — حوالي ٤٠ م²، أول دور علوي على الواجهة وبيبص على البرج الأيقوني، فوكو مول (شركة راين). الشركة هتمضي مع صاحب المحل إيجار مليون جنيه للسنة لمدة ٥ سنين وتسلمه سوبر لوكس وتكييفات. تسليم المول شهر ٢ والتعاقد يبدأ مباشرة للإيجار. الملف فيه كل الأوراق، والمطلوب تنفيذ سريع عشان الأقساط","price":"٣ مليون نهائي — عليه ٤ أقساط × ٣٥٠ ألف تُخصم من الإيجار السنوي ويتبقى ٦٥٠ ألف لصاحب المحل — الإيجار مليون جنيه/سنة لمدة ٥ سنين","city":"العاصمة الإدارية","area":"فوكو مول — بجوار البرج الأيقوني","size":"≈ ٤٠ م²","ratio":"غير مذكورة","advance":"بيع ٣ مليون نهائي، أو إيجار مليون/سنة لمدة ٥ سنين","link":"","size_m2":40.0,"ppm2":null,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":["بيع","مشاركة"],"q":"17 محل للبيع او المشاركه حوالي 40 م²، اول دور علوي علي الواجهه وبيبص علي البرج الايقوني، فوكو مول شركه راين الشركه هتمضي مع صاحب المحل ايجار مليون جنيه للسنه لمده 5 سنين وتسلمه سوبر لوكس وتكييفات تسليم المول شهر 2 والتعاقد يبدا مباشره للايجار الملف فيه كل الاوراق، والمطلوب تنفيذ سريع عشان الاقساط 3 مليون نهائي عليه 4 اقساط 350 الف تخصم من الايجار السنوي ويتبقي 650 الف لصاحب المحل الايجار مليون جنيه سنه لمده 5 سنين العاصمه الاداريه فوكو مول بجوار البرج الايقوني 40 م² غير مذكوره بيع 3 مليون نهائي، او ايجار مليون سنه لمده 5 سنين"},{"code":"18","title":"أرض فوق الخمايل — على أعلى هضبة فوق الخمايل، قطعة رقم ٢٠","price":"غير مذكور","city":"غير مذكورة","area":"فوق الخمايل — قطعة رقم ٢٠","size":"590 م²","ratio":"غير مذكورة","advance":"غير مذكور","link":"","size_m2":590.0,"ppm2":null,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":null,"kinds":[],"q":"18 ارض فوق الخمايل علي اعلي هضبه فوق الخمايل، قطعه رقم 20 غير مذكور غير مذكوره فوق الخمايل قطعه رقم 20 590 م² غير مذكوره غير مذكور"},{"code":"19","title":"أرض مشاركة بالمقطم، تجاري وإداري وسكني، أرضي و٦ أدوار وروف. متاحة للبناء بحسب العرض","price":"سعر البيع المذكور: ٧٥٬٠٠٠ جنيه/م²","city":"القاهرة","area":"المقطم، شارع ١٧ موازي للكورنيش","size":"٢٨٬٠٠٠ م²","ratio":"غير مذكورة","advance":"سلفة ٤٠٠ مليون جنيه مستردة من المبيعات، غير قابلة للتفاوض","link":"","size_m2":28000.0,"ppm2":75000.0,"adv_state":"مذكورة","adv_m":400.0,"dev_ratio":null,"kinds":["بيع","مشاركة"],"q":"19 ارض مشاركه بالمقطم، تجاري واداري وسكني، ارضي و6 ادوار وروف متاحه للبناء بحسب العرض سعر البيع المذكور 75 000 جنيه م² القاهره المقطم، شارع 17 موازي للكورنيش 28 000 م² غير مذكوره سلفه 400 مليون جنيه مسترده من المبيعات، غير قابله للتفاوض"},{"code":"20","title":"أرض مشاركة ٧ فدان، أرضي وأول تجاري، والإداري أرضي و٥ أدوار متكررة. التراخيص موجودة بحسب العرض","price":"غير مذكور","city":"القاهرة الجديدة","area":"التجمع الخامس، محور جمال عبد الناصر","size":"٧ فدان","ratio":"٤٠٪ للمطور / ٦٠٪ للمالك","advance":"غير مذكور","link":"","size_m2":29400,"ppm2":null,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":40.0,"kinds":["مشاركة"],"q":"20 ارض مشاركه 7 فدان، ارضي واول تجاري، والاداري ارضي و5 ادوار متكرره التراخيص موجوده بحسب العرض غير مذكور القاهره الجديده التجمع الخامس، محور جمال عبد الناصر 7 فدان 40٪ للمطور 60٪ للمالك غير مذكور"},{"code":"21","title":"مشاركة على برج تجاري وإداري وسكني، بدروم وأرضي و٩ أدوار، البناء على ٤٠٪","price":"سعر ربع الأرض غير مذكور","city":"٦ أكتوبر","area":"شارع المونوريل، أمام النقل الجماعي، قرب ميدان الحصري","size":"٩٬٠٠٠ م²","ratio":"وردت النسبة ٥٠٪ دون توضيح توزيعها","advance":"شراء ربع الأرض والمشاركة في تكلفة البناء جنيه بجنيه. لا سلفة أو فرق مستقل مذكور","link":"","size_m2":9000.0,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":50.0,"kinds":["بيع","مشاركة"],"q":"21 مشاركه علي برج تجاري واداري وسكني، بدروم وارضي و9 ادوار، البناء علي 40٪ سعر ربع الارض غير مذكور 6 اكتوبر شارع المونوريل، امام النقل الجماعي، قرب ميدان الحصري 9 000 م² وردت النسبه 50٪ دون توضيح توزيعها شراء ربع الارض والمشاركه في تكلفه البناء جنيه بجنيه لا سلفه او فرق مستقل مذكور"},{"code":"22","title":"مشروع مشاركة مقابر، يشمل محطة وقود ومولًا. العرض يذكر ٣٠٬٤٠٠ وحدة × ٤٢ م²، نسبة بناء ٤٠٪ ومدة ٥ سنوات. يلزم تأكيد المساحة وحالة التراخيص","price":"٣٫٥–٥ مليون جنيه للوحدة (قابل للزيادة). العمولة ٣٠٠ جنيه/م²؛ أساس المساحة غير محدد","city":"غير مذكورة","area":"طريق العين السخنة","size":"٧٦٥ فدان مذكورة؛ مجموع الزونات ٧٦٠ فدان","ratio":"٦٠٪ للمطور / ٤٠٪ للمالك","advance":"غير مذكور","link":"","size_m2":3213000,"ppm2":null,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":60.0,"kinds":["مشاركة"],"q":"22 مشروع مشاركه مقابر، يشمل محطه وقود ومولا العرض يذكر 30 400 وحده 42 م²، نسبه بناء 40٪ ومده 5 سنوات يلزم تاكيد المساحه وحاله التراخيص 3٫5 5 مليون جنيه للوحده قابل للزياده العموله 300 جنيه م²؛ اساس المساحه غير محدد غير مذكوره طريق العين السخنه 765 فدان مذكوره؛ مجموع الزونات 760 فدان 60٪ للمطور 40٪ للمالك غير مذكور"},{"code":"23","title":"أراضي مقابر، تخصيص ملكية خاصة، مدفوع ٢٦٫٥٪ وباقي أقساط للهيئة. نقل ملكية وتنازل بالجهاز بحسب العرض","price":"٢٬٨٥٠ جنيهًا (٢٬٦٠٠ لصاحب الأرض + ٢٥٠ عمولة)؛ وحدة التسعير غير مذكورة","city":"غير مذكورة","area":"طريق الفيوم–الواحات","size":"٤٠٠ فدان","ratio":"بيع","advance":"لا سلفة مذكورة؛ أقساط للهيئة قائمة","link":"","size_m2":1680000,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":null,"kinds":["بيع"],"q":"23 اراضي مقابر، تخصيص ملكيه خاصه، مدفوع 26٫5٪ وباقي اقساط للهيئه نقل ملكيه وتنازل بالجهاز بحسب العرض 2 850 جنيها 2 600 لصاحب الارض 250 عموله ؛ وحده التسعير غير مذكوره غير مذكوره طريق الفيوم الواحات 400 فدان بيع لا سلفه مذكوره؛ اقساط للهيئه قائمه"},{"code":"24","title":"أرض بيع أو مشاركة بسيدي عبد الرحمن، واجهة ٢٢٠ م على الطريق الساحلي. استُلم كارت الوصف ومطالبة بسداد ٥٪ بحسب العرض","price":"بيع بسعر ٢٬٣٠٠ جنيه/م². تقدير ثمن الأرض المذكور: ٦٬٨٠٠ جنيه/م²","city":"الساحل الشمالي","area":"سيدي عبد الرحمن، طريق الإسكندرية–مطروح الساحلي","size":"٣٠ فدان","ratio":"٨٣٪ للمطور / ١٧٪ للمالك","advance":"سلفة مستردة غير محددة القيمة + تحسينات الأرض وإجراءات القرار الوزاري","link":"","size_m2":126000,"ppm2":2300.0,"adv_state":"غير محددة","adv_m":null,"dev_ratio":83.0,"kinds":["بيع","مشاركة"],"q":"24 ارض بيع او مشاركه بسيدي عبد الرحمن، واجهه 220 م علي الطريق الساحلي استلم كارت الوصف ومطالبه بسداد 5٪ بحسب العرض بيع بسعر 2 300 جنيه م² تقدير ثمن الارض المذكور 6 800 جنيه م² الساحل الشمالي سيدي عبد الرحمن، طريق الاسكندريه مطروح الساحلي 30 فدان 83٪ للمطور 17٪ للمالك سلفه مسترده غير محدده القيمه تحسينات الارض واجراءات القرار الوزاري"},{"code":"25","title":"أرض مشاركة عمراني متكامل بواجهة ٢٠٠ م على طريق مصر–الإسماعيلية. تشمل سكني وتجاري وإداري وخدمات تعليمية ورياضية وترفيهية","price":"قيمة الأرض غير مذكورة. مصاريف التسويق والمبيعات مناصفة","city":"الشروق","area":"طريق مصر–الإسماعيلية مباشرة","size":"٣٤ فدان","ratio":"٥٠٪ للمطور / ٥٠٪ للمالك عند إيداع مبلغ يعادل قيمة الأرض؛ وإلا حسب المبلغ المودع مقارنة بقيمتها","advance":"إيداع ١٠٠ مليون جنيه أو أكثر في حساب مشترك بحسب العرض","link":"https://maps.app.goo.gl/SrxQy7xhB96vUijp9","size_m2":142800,"ppm2":null,"adv_state":"مذكورة","adv_m":100.0,"dev_ratio":50.0,"kinds":["بيع","مشاركة"],"q":"25 ارض مشاركه عمراني متكامل بواجهه 200 م علي طريق مصر الاسماعيليه تشمل سكني وتجاري واداري وخدمات تعليميه ورياضيه وترفيهيه قيمه الارض غير مذكوره مصاريف التسويق والمبيعات مناصفه الشروق طريق مصر الاسماعيليه مباشره 34 فدان 50٪ للمطور 50٪ للمالك عند ايداع مبلغ يعادل قيمه الارض؛ والا حسب المبلغ المودع مقارنه بقيمتها ايداع 100 مليون جنيه او اكثر في حساب مشترك بحسب العرض"},{"code":"26","title":"مشاركة في ٥٠ عمارة سكنية بالعاصمة، رخص موجودة بحسب العرض. أرضي و٨ أدوار، تشطيب واجهات وأسانسير وسلالم. متاح ٢٠ عمارة أو من ٥ حتى المشروع كله","price":"عمولة مليون جنيه؛ هل هي للمشروع أو للجزء المتعاقد عليه غير مذكور","city":"العاصمة الإدارية","area":"R8","size":"٥٠ عمارة؛ ٥٠٠ أو ٦٠٠ م² للعمارة","ratio":"٥٠٪ للمطور / ٥٠٪ للمالك","advance":"غير مذكور","link":"","size_m2":null,"ppm2":null,"adv_state":"غير مذكورة","adv_m":null,"dev_ratio":50.0,"kinds":["مشاركة"],"q":"26 مشاركه في 50 عماره سكنيه بالعاصمه، رخص موجوده بحسب العرض ارضي و8 ادوار، تشطيب واجهات واسانسير وسلالم متاح 20 عماره او من 5 حتي المشروع كله عموله مليون جنيه؛ هل هي للمشروع او للجزء المتعاقد عليه غير مذكور العاصمه الاداريه r8 50 عماره؛ 500 او 600 م² للعماره 50٪ للمطور 50٪ للمالك غير مذكور"},{"code":"27","title":"مشروع متعدد الاستخدامات على ١٤ قطعة: سكني وفندقي وتجاري وإداري وتعليمي ورياضي وطبي. مطلوب مطور كبير بملاءة مالية","price":"غير مذكور","city":"٦ أكتوبر","area":"محيط مول العرب وجامعة النيل ومستشفى دار الفؤاد وجامعة مصر للعلوم والتكنولوجيا","size":"حوالي ١٠٠ فدان","ratio":"غير مذكورة","advance":"بدون فرق سعر أو سلفة","link":"","size_m2":420000,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":null,"kinds":[],"q":"27 مشروع متعدد الاستخدامات علي 14 قطعه سكني وفندقي وتجاري واداري وتعليمي ورياضي وطبي مطلوب مطور كبير بملاءه ماليه غير مذكور 6 اكتوبر محيط مول العرب وجامعه النيل ومستشفي دار الفؤاد وجامعه مصر للعلوم والتكنولوجيا حوالي 100 فدان غير مذكوره بدون فرق سعر او سلفه"},{"code":"28","title":"أرض مشاركة ٥ فدان في نطاق بوابة ١، حوض ٢٩، قطعة ٦. مذكور صدور قرار وزاري","price":"غير مذكور","city":"غير مذكورة","area":"بوابة ١، حوض ٢٩، قطعة ٦","size":"٥ فدان","ratio":"٥٠٪ للمطور / ٥٠٪ للمالك","advance":"تأمين أعمال ٥ ملايين جنيه، مسترد بعد الأعمال الإنشائية","link":"https://maps.app.goo.gl/hBS4sMEBKgm2qhGw7","size_m2":21000,"ppm2":null,"adv_state":"مذكورة","adv_m":5.0,"dev_ratio":50.0,"kinds":["مشاركة"],"q":"28 ارض مشاركه 5 فدان في نطاق بوابه 1، حوض 29، قطعه 6 مذكور صدور قرار وزاري غير مذكور غير مذكوره بوابه 1، حوض 29، قطعه 6 5 فدان 50٪ للمطور 50٪ للمالك تامين اعمال 5 ملايين جنيه، مسترد بعد الاعمال الانشائيه"},{"code":"29","title":"مطلوب مشاركة — ٦٤ فدان بمنطقة الإعلاميين، ٦ أكتوبر. بها قرار وزاري. للاستفسارات الجادة فقط.","price":"غير مذكور","city":"٦ أكتوبر","area":"الإعلاميين","size":"٦٤ فدان","ratio":"٥٠٪ للمطور / ٥٠٪ للمالك","advance":"بدون فرق وبدون سلفة","link":"","size_m2":268800,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":50.0,"kinds":["مشاركة"],"q":"29 مطلوب مشاركه 64 فدان بمنطقه الاعلاميين، 6 اكتوبر بها قرار وزاري للاستفسارات الجاده فقط غير مذكور 6 اكتوبر الاعلاميين 64 فدان 50٪ للمطور 50٪ للمالك بدون فرق وبدون سلفه"},{"code":"30","title":"أرض مشاركة مقابل وحدات — ٦ فدان، تجاري بالكامل، محور يوسف السباعي بجوار مدينة الرحاب؛ مطلوب مطور ذو سابقة أعمال وملاءة مالية","price":"","city":"القاهرة الجديدة","area":"التجمع الخامس — محور يوسف السباعي، بجوار مدينة الرحاب","size":"٦ فدان","ratio":"تُحدد النسب خلال الاجتماع","advance":"بدون فرق وبدون سلفة","link":"","size_m2":25200,"ppm2":null,"adv_state":"بدون سلفة","adv_m":0.0,"dev_ratio":null,"kinds":["مشاركة"],"q":"30 ارض مشاركه مقابل وحدات 6 فدان، تجاري بالكامل، محور يوسف السباعي بجوار مدينه الرحاب؛ مطلوب مطور ذو سابقه اعمال وملاءه ماليه القاهره الجديده التجمع الخامس محور يوسف السباعي، بجوار مدينه الرحاب 6 فدان تحدد النسب خلال الاجتماع بدون فرق وبدون سلفه"}],"cities":["أكتوبر الجديدة","التجمع الخامس","الساحل الشمالي","الشروق","الشيخ زايد","العاصمة الإدارية","القاهرة","القاهرة الجديدة","محور ٢٦ يوليو","٦ أكتوبر"]};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AR = "٠١٢٣٤٥٦٧٨٩";
+const ar = n => String(n).replace(/[0-9]/g, d => AR[+d]);
+const DASH = "—";
+
+const offers = D.offers;
+const byCode = new Map(offers.map(o => [String(o.code), o]));
+
+/* ---------- state ---------- */
+const state = { q: "", kind: "", city: "", sizeMin: null, sizeMax: null, ppmMin: null, ppmMax: null, adv: "", ratio: "", sort: "code" };
+
+/* ---------- search ---------- */
+function norm(s) {
+  return String(s || "")
+    .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/[^\w\u0600-\u06FF]+/g, " ")
+    .trim().toLowerCase();
+}
+
+function matches(o) {
+  if (state.kind && !o.kinds.includes(state.kind)) return false;
+  if (state.city && o.city !== state.city) return false;
+  if (state.adv && o.adv_state !== state.adv) return false;
+  if (state.ratio === "high" && !(o.dev_ratio != null && o.dev_ratio >= 50)) return false;
+  if (state.ratio === "low" && !(o.dev_ratio != null && o.dev_ratio < 50)) return false;
+  if (state.sizeMin != null || state.sizeMax != null) {
+    if (o.size_m2 == null) return false;
+    if (state.sizeMin != null && o.size_m2 < state.sizeMin) return false;
+    if (state.sizeMax != null && o.size_m2 > state.sizeMax) return false;
+  }
+  if (state.ppmMin != null || state.ppmMax != null) {
+    if (o.ppm2 == null) return false;
+    if (state.ppmMin != null && o.ppm2 < state.ppmMin) return false;
+    if (state.ppmMax != null && o.ppm2 > state.ppmMax) return false;
+  }
+  if (state.q) {
+    const tokens = norm(state.q).split(" ").filter(Boolean);
+    for (const t of tokens) if (!o.q.includes(t)) return false;
+  }
+  return true;
+}
+
+function sortList(list) {
+  const l = list.slice();
+  if (state.sort === "size") l.sort((a, b) => (b.size_m2 || -1) - (a.size_m2 || -1));
+  else if (state.sort === "ppm2") l.sort((a, b) => (a.ppm2 == null ? Infinity : a.ppm2) - (b.ppm2 == null ? Infinity : b.ppm2));
+  else if (state.sort === "adv") l.sort((a, b) => (a.adv_m == null ? Infinity : a.adv_m) - (b.adv_m == null ? Infinity : b.adv_m));
+  else l.sort((a, b) => (+a.code) - (+b.code));
+  return l;
+}
+
+/* ---------- rendering ---------- */
+function hl(text, q) {
+  const t = esc(text);
+  const tokens = norm(q).split(" ").filter(x => x.length > 1);
+  if (!tokens.length) return t;
+  let out = t;
+  for (const tok of tokens) {
+    const re = new RegExp("(" + tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+    out = out.replace(re, "<mark>$1</mark>");
+  }
+  return out;
+}
+
+const TAGCLS = { "بيع": "sale", "مشاركة": "partner", "مقاولة": "contract" };
+
+function card(o, q) {
+  const a = el("article", "card");
+  a.dataset.code = o.code;
+  const tags = o.kinds.map(k => `<span class="tag ${TAGCLS[k] || ""}">${esc(k)}</span>`).join("");
+  const loc = [o.city, o.area].filter(x => x && x !== "غير مذكورة" && x !== "غير مذكور").join(" · ");
+  const map = o.link ? `<a class="maplink" href="${esc(o.link)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>الخريطة</a>` : `<span></span>`;
+  a.innerHTML = `
+    <div class="card-head"><span class="code">#${esc(o.code)}</span>${tags}</div>
+    <h2><a href="#/p/${encodeURIComponent(o.code)}">${hl(o.title, q)}</a></h2>
+    ${loc ? `<p class="loc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>${esc(loc)}</span></p>` : ""}
+    <div class="facts">
+      <div class="fact"><dt>المساحة</dt><dd>${esc(o.size || DASH)}</dd></div>
+      <div class="fact"><dt>نسبة المشاركة</dt><dd>${esc(o.ratio || DASH)}</dd></div>
+      <div class="fact wide"><dt>السعر</dt><dd class="clamp">${esc(o.price || DASH)}</dd></div>
+      <div class="fact wide"><dt>فرق / سلفة</dt><dd class="clamp">${esc(o.advance || DASH)}</dd></div>
+    </div>
+    <div class="card-foot">${map}<span class="more"><b>التفاصيل</b>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span></div>`;
+  a.addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    location.hash = "#/p/" + encodeURIComponent(o.code);
+  });
+  return a;
+}
+
+let lastList = [];
+
+function render() {
+  const list = sortList(offers.filter(matches));
+  lastList = list;
+  const grid = $("#grid");
+  grid.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  list.forEach(o => frag.appendChild(card(o, state.q)));
+  grid.appendChild(frag);
+
+  $("#count").innerHTML = list.length === offers.length
+    ? `كل العروض <b>${ar(offers.length)}</b>`
+    : `<b>${ar(list.length)}</b> نتيجة من ${ar(offers.length)} عرض`;
+  $("#empty").hidden = list.length > 0;
+  grid.hidden = list.length === 0;
+
+  // note about filters that only cover offers with a stated figure
+  const notes = [];
+  if (state.ppmMin != null || state.ppmMax != null) {
+    const n = offers.filter(o => o.ppm2 != null).length;
+    notes.push(`فلتر سعر المتر بيشتغل على ${ar(n)} عرض مكتوب فيها سعر المتر.`);
+  }
+  if (state.sizeMin != null || state.sizeMax != null) {
+    const n = offers.filter(o => o.size_m2 != null).length;
+    notes.push(`فلتر المساحة بيشتغل على ${ar(n)} عرض مكتوب فيها المساحة.`);
+  }
+  const note = $("#note");
+  note.hidden = notes.length === 0;
+  note.textContent = notes.join(" ");
+
+  updateBadge();
+}
+
+function updateBadge() {
+  let n = 0;
+  if (state.city) n++;
+  if (state.sizeMin != null || state.sizeMax != null) n++;
+  if (state.ppmMin != null || state.ppmMax != null) n++;
+  if (state.adv) n++;
+  if (state.ratio) n++;
+  const b = $("#fBadge");
+  b.hidden = n === 0;
+  b.textContent = ar(n);
+  $("#filterBtn").dataset.on = n ? "1" : "0";
+}
+
+function buildChips() {
+  const counts = { "": offers.length, "بيع": 0, "مشاركة": 0, "مقاولة": 0 };
+  offers.forEach(o => o.kinds.forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
+  const defs = [["", "الكل"], ["بيع", "بيع"], ["مشاركة", "مشاركة"], ["مقاولة", "مقاولة"]];
+  const box = $("#chips");
+  box.innerHTML = "";
+  defs.forEach(([v, label]) => {
+    const b = el("button", "chip", `${esc(label)}<span class="n">${ar(counts[v] || 0)}</span>`);
+    b.setAttribute("aria-pressed", state.kind === v ? "true" : "false");
+    b.onclick = () => {
+      state.kind = v;
+      [...box.children].forEach(c => c.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", "true");
+      render();
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- filters sheet ---------- */
+function openSheet() { $("#sheet").dataset.open = "1"; $("#scrim").dataset.open = "1"; document.body.style.overflow = "hidden"; }
+function closeSheet() { $("#sheet").dataset.open = "0"; $("#scrim").dataset.open = "0"; document.body.style.overflow = ""; }
+
+function numOrNull(v) { const n = parseFloat(String(v).replace(/,/g, "")); return isFinite(n) ? n : null; }
+
+function wireFilters() {
+  $("#filterBtn").onclick = openSheet;
+  $("#sheetClose").onclick = closeSheet;
+  $("#scrim").onclick = closeSheet;
+
+  const citySel = $("#fCity");
+  citySel.appendChild(new Option("كل المدن", ""));
+  D.cities.forEach(c => citySel.appendChild(new Option(c, c)));
+
+  ["#fSizeMin", "#fSizeMax", "#fPpmMin", "#fPpmMax"].forEach(id => {
+    $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); applyFilters(); } });
+  });
+
+  document.querySelectorAll("#fAdv button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#fAdv button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+  });
+  document.querySelectorAll("#fRatio button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#fRatio button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+  });
+
+  $("#fApply").onclick = applyFilters;
+  $("#fClear").onclick = () => {
+    citySel.value = ""; ["#fSizeMin", "#fSizeMax", "#fPpmMin", "#fPpmMax"].forEach(id => $(id).value = "");
+    setPressed("#fAdv", ""); setPressed("#fRatio", "");
+    applyFilters();
+  };
+}
+
+function setPressed(sel, v) {
+  document.querySelectorAll(sel + " button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"));
+}
+
+function applyFilters() {
+  state.city = $("#fCity").value;
+  state.sizeMin = numOrNull($("#fSizeMin").value);
+  state.sizeMax = numOrNull($("#fSizeMax").value);
+  state.ppmMin = numOrNull($("#fPpmMin").value);
+  state.ppmMax = numOrNull($("#fPpmMax").value);
+  state.adv = document.querySelector("#fAdv button[aria-pressed='true']").dataset.v;
+  state.ratio = document.querySelector("#fRatio button[aria-pressed='true']").dataset.v;
+  closeSheet();
+  render();
+}
+
+/* ---------- detail ---------- */
+let savedScroll = 0;
+
+function showDetail(code) {
+  const o = byCode.get(String(code));
+  if (!o) { location.hash = "#/"; return; }
+  const idx = lastList.findIndex(x => x.code === o.code);
+  const pos = idx >= 0 ? idx : offers.findIndex(x => x.code === o.code);
+  const prev = offers[pos - 1], next = offers[pos + 1];
+
+  const rows = [
+    ["العنوان", o.title, "full lead"],
+    ["السعر", o.price, "full primary"],
+    ["المساحة", o.size],
+    ["نسبة المشاركة", o.ratio],
+    ["المدينة", o.city],
+    ["المنطقة", o.area],
+    ["فرق / سلفة", o.advance, "full"],
+    ["الرابط", o.link, "full"]
+  ];
+
+  $("#detail").innerHTML = `
+    <div class="dbar"><div class="wrap">
+      <a class="back" href="#/">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        رجوع للنتايج</a>
+      <span class="idx">${ar(pos + 1)} من ${ar(offers.length)}</span>
+    </div></div>
+    <div class="wrap">
+      <div class="dhead">
+        <div class="row"><span class="code">#${esc(o.code)}</span>${o.kinds.map(k => `<span class="tag ${TAGCLS[k] || ""}">${esc(k)}</span>`).join("")}</div>
+      </div>
+      <dl class="dgrid">
+        ${rows.map(([k, v, cls]) => `<div class="drow ${cls || ""}"><dt>${esc(k)}</dt><dd>${v ? esc(v) : DASH}</dd></div>`).join("")}
+      </dl>
+      ${o.link ? `<div class="dactions"><a class="btn gold" href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        فتح الموقع على الخريطة</a></div>` : ""}
+      <nav class="pager">
+        <a href="${prev ? "#/p/" + encodeURIComponent(prev.code) : "#/"}" ${prev ? "" : 'aria-disabled="true"'}>${prev ? "#" + esc(prev.code) + " السابق" : ""}</a>
+        <span class="pos">${ar(pos + 1)} / ${ar(offers.length)}</span>
+        <a href="${next ? "#/p/" + encodeURIComponent(next.code) : "#/"}" ${next ? "" : 'aria-disabled="true"'}>${next ? "التالي #" + esc(next.code) : ""}</a>
+      </nav>
+    </div>`;
+  document.title = `#${o.code} — ${o.title.slice(0, 40)}`;
+}
+
+function route() {
+  const m = location.hash.match(/^#\/p\/(.+)$/);
+  if (m) {
+    if (document.querySelector("main").hidden === false) savedScroll = window.scrollY;
+    document.querySelector("main").hidden = true;
+    document.body.dataset.view = "detail";
+    $("#detail").hidden = false;
+    showDetail(decodeURIComponent(m[1]));
+    window.scrollTo(0, 0);
+  } else {
+    $("#detail").hidden = true;
+    document.body.dataset.view = "list";
+    document.querySelector("main").hidden = false;
+    document.title = "أراضي وعروض — بحث في المحفظة";
+    if (savedScroll) { window.scrollTo(0, savedScroll); savedScroll = 0; }
+  }
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  $("#totalNum").textContent = ar(offers.length);
+  const withPrice = offers.filter(o => o.ppm2 != null).length;
+  $("#ppmHint").textContent = `${ar(withPrice)} عرض مكتوب فيها سعر المتر من ${ar(offers.length)}.`;
+  $("#heroSub").textContent = `${ar(offers.length)} عرض · ${D.built}`;
+  $("#foot").innerHTML = `البيانات والأرقام زي ما هي في ملف العروض<span class="dotsep">·</span>تحديث ١٧ ديسمبر ٢٠٢٦`;
+
+  buildChips();
+  wireFilters();
+  render();
+
+  let t;
+  $("#q").addEventListener("input", e => {
+    const v = e.target.value;
+    $("#clearQ").hidden = !v;
+    clearTimeout(t);
+    t = setTimeout(() => { state.q = v; render(); }, 120);
+  });
+  $("#clearQ").onclick = () => { $("#q").value = ""; state.q = ""; $("#clearQ").hidden = true; render(); $("#q").focus(); };
+  $("#sort").onchange = e => { state.sort = e.target.value; render(); };
+  $("#resetEmpty").onclick = () => {
+    state.q = ""; state.kind = ""; state.city = ""; state.sizeMin = state.sizeMax = null;
+    state.ppmMin = state.ppmMax = null; state.adv = ""; state.ratio = "";
+    $("#q").value = ""; $("#clearQ").hidden = true;
+    ["#fSizeMin", "#fSizeMax", "#fPpmMin", "#fPpmMax"].forEach(id => $(id).value = "");
+    $("#fCity").value = ""; setPressed("#fAdv", ""); setPressed("#fRatio", "");
+    buildChips(); render();
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+  window.addEventListener("hashchange", route);
+  route();
+}
+boot();
+</script>
+</body>
+</html>
